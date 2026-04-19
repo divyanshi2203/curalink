@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: curalink-backend
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: MONGODB_URI
+        sync: false          # set in Render dashboard
+      - key: MONGODB_DB
+        value: curalink
+      - key: OLLAMA_BASE_URL
+        sync: false          # set to your Ollama server URL if remote
+      - key: OLLAMA_MODEL
+        value: llama3.2
+      - key: PUBMED_API_KEY
+        sync: false
+      - key: OPENALEX_EMAIL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false          # your Vercel frontend URL
+      - key: TOP_N_RESULTS
+        value: "8"
+      - key: MAX_RETRIEVAL_PER_SOURCE
+        value: "50"

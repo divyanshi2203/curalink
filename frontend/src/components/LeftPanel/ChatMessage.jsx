@@ -10,6 +10,18 @@ export default function ChatMessage({ message }) {
   const isError     = message.isError
   const isAssistant = message.role === 'assistant'
 
+  // 🔥 Try parsing JSON response
+  let parsed = null
+  if (isAssistant && !isError) {
+    try {
+      parsed = typeof message.content === 'string'
+        ? JSON.parse(message.content)
+        : message.content
+    } catch {
+      parsed = null
+    }
+  }
+
   return (
     <div className={`flex gap-3 message-enter ${isUser ? 'flex-row-reverse' : 'flex-row'}`}>
       {/* Avatar */}
@@ -22,7 +34,11 @@ export default function ChatMessage({ message }) {
             : 'bg-slate-700 text-blue-400'
           }`}
       >
-        {isUser ? <User className="w-3.5 h-3.5" /> : isError ? <AlertCircle className="w-3.5 h-3.5" /> : <Bot className="w-3.5 h-3.5" />}
+        {isUser
+          ? <User className="w-3.5 h-3.5" />
+          : isError
+          ? <AlertCircle className="w-3.5 h-3.5" />
+          : <Bot className="w-3.5 h-3.5" />}
       </div>
 
       {/* Bubble */}
@@ -37,14 +53,43 @@ export default function ChatMessage({ message }) {
             }`}
         >
           {isAssistant && !isError ? (
-            <div className="prose-dark">
-              <ReactMarkdown>{message.content}</ReactMarkdown>
-            </div>
+            parsed ? (
+              <div className="space-y-3">
+                <div>
+                  <h4 className="text-blue-400 font-semibold text-xs mb-1">🧠 Overview</h4>
+                  <p className="text-sm">{parsed.condition_overview}</p>
+                </div>
+
+                <div>
+                  <h4 className="text-purple-400 font-semibold text-xs mb-1">📊 Research Insights</h4>
+                  <ReactMarkdown className="prose-dark text-sm">
+                    {parsed.research_insights}
+                  </ReactMarkdown>
+                </div>
+
+                <div>
+                  <h4 className="text-yellow-400 font-semibold text-xs mb-1">⚡ Key Takeaway</h4>
+                  <p className="text-sm">{parsed.key_takeaway}</p>
+                </div>
+
+                <div>
+                  <h4 className="text-green-400 font-semibold text-xs mb-1">💬 Answer</h4>
+                  <p className="text-sm">{parsed.conversational_answer}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="prose-dark">
+                <ReactMarkdown>{message.content}</ReactMarkdown>
+              </div>
+            )
           ) : (
             <span>{message.content}</span>
           )}
         </div>
-        <span className="text-[10px] text-slate-600">{formatTime(message.timestamp)}</span>
+
+        <span className="text-[10px] text-slate-600">
+          {formatTime(message.timestamp)}
+        </span>
       </div>
     </div>
   )

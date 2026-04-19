@@ -93,26 +93,30 @@ Based solely on the evidence above, provide a structured JSON response."""
 
 async def _call_ollama(user_prompt: str) -> dict:
     payload = {
-        "model":  settings.ollama_model,
-        "stream": False,
+        "model": "llama-3.1-8b-instant",
         "messages": [
             {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user",   "content": user_prompt},
+            {"role": "user", "content": user_prompt},
         ],
-        "options": {
-            "temperature": 0.3,
-            "num_predict": 1024,
-        },
+        "temperature": 0.3,
+        "max_tokens": 1024,
+    }
+
+    headers = {
+        "Authorization": f"Bearer {settings.groq_api_key}",
+        "Content-Type": "application/json",
     }
 
     async with httpx.AsyncClient(timeout=90) as client:
         resp = await client.post(
-            f"{settings.ollama_base_url}/api/chat",
+            "https://api.groq.com/openai/v1/chat/completions",
             json=payload,
+            headers=headers,
         )
         resp.raise_for_status()
-        data    = resp.json()
-        content = data.get("message", {}).get("content", "")
+        data = resp.json()
+
+        content = data["choices"][0]["message"]["content"]
         return _parse_llm_json(content)
 
 

@@ -14,6 +14,7 @@ class Settings(BaseSettings):
     # External APIs
     pubmed_api_key:    str  = ""
     openalex_email:    str  = "research@curalink.app"
+    groq_api_key:      str  = ""
 
     # App
     frontend_origin:         str = "http://localhost:3000"

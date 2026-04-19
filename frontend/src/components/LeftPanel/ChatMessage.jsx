@@ -10,14 +10,21 @@ export default function ChatMessage({ message }) {
   const isError     = message.isError
   const isAssistant = message.role === 'assistant'
 
-  // 🔥 Try parsing JSON response
   let parsed = null
+
   if (isAssistant && !isError) {
     try {
-      parsed = typeof message.content === 'string'
-        ? JSON.parse(message.content)
-        : message.content
-    } catch {
+      let text = message.content
+
+      //  Extract JSON between first { and last }
+      const start = text.indexOf('{')
+      const end = text.lastIndexOf('}')
+
+      if (start !== -1 && end !== -1) {
+        const jsonString = text.substring(start, end + 1)
+        parsed = JSON.parse(jsonString)
+      }
+    } catch (e) {
       parsed = null
     }
   }
